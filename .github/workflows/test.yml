@@ -1,0 +1,24 @@
+name: WHP conformance
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  conformance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-pilot.lock
+          bash scripts/verify.sh
+          python -m conformance.measure

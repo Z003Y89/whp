@@ -1,0 +1,26 @@
+{
+  "scope": {
+    "audience": "test.tenant.1",
+    "source": "fixture",
+    "watch_id": "w:09"
+  },
+  "report": {
+    "report_id": "r-2",
+    "outcome": "match",
+    "cursor_from": 9007199254740989,
+    "cursor_to": 9007199254740991,
+    "observed_through_ms": 1710000000000,
+    "match_ids": [
+      "z",
+      "A.1"
+    ]
+  },
+  "proof": {
+    "key_id": "k1",
+    "issued_ms": 1710000000001,
+    "signature": "fKzu7O7W9Iisv00YuWjT2Jw9Oaj-UjT0wzrVrijO2rrkvb-tOuQeL0Q-Z95QoaYfg-B4_o0MPZIYHDxsASlZAg"
+  },
+  "public_hex": "7c5e7456f248fcd4d7bfa8df3796e8c886790328ee8f09f5ec3f762140ac2b26",
+  "canonical": "{\"audience\":\"test.tenant.1\",\"context\":\"whp.source_observation.0.1\",\"issued_ms\":1710000000001,\"key_id\":\"k1\",\"report\":{\"cursor_from\":9007199254740989,\"cursor_to\":9007199254740991,\"match_ids\":[\"A.1\",\"z\"],\"observed_through_ms\":1710000000000,\"outcome\":\"match\",\"report_id\":\"r-2\"},\"source\":\"fixture\",\"watch_id\":\"w:09\"}",
+  "sha256": "6f99fdfddfe571c70981d5f7b675fe89865aaf5dab3f7c30a4bab3ba876f4ad9"
+}

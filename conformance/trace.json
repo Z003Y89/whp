@@ -1,0 +1,347 @@
+[
+  {
+    "t": 100,
+    "actor": "admin",
+    "op": "create",
+    "body": {
+      "id": "w",
+      "source": "fixture",
+      "mode": "poll",
+      "initial_cursor": 4,
+      "deadline_ms": 200,
+      "max_lag_ms": 10,
+      "allowed_action": "draft"
+    },
+    "status": 201,
+    "view": {
+      "state": "unowned",
+      "holder": null,
+      "epoch": 0,
+      "cursor": 4,
+      "health": "unknown",
+      "intents": 0
+    }
+  },
+  {
+    "t": 100,
+    "actor": "a",
+    "op": "claim",
+    "body": {
+      "lease_ms": 20
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 1,
+      "cursor": 4,
+      "health": "unknown",
+      "intents": 0
+    }
+  },
+  {
+    "t": 101,
+    "actor": "a",
+    "op": "report",
+    "body": {
+      "epoch": 1,
+      "report_id": "r0",
+      "outcome": "blocked",
+      "cursor_from": 4,
+      "cursor_to": 4,
+      "reason_code": "outage"
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 1,
+      "cursor": 4,
+      "health": "blocked",
+      "intents": 0
+    }
+  },
+  {
+    "t": 102,
+    "actor": "a",
+    "op": "report",
+    "body": {
+      "epoch": 1,
+      "report_id": "r1",
+      "outcome": "partial",
+      "cursor_from": 4,
+      "cursor_to": 4,
+      "reason_code": "missing_range"
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 1,
+      "cursor": 4,
+      "health": "partial",
+      "intents": 0
+    }
+  },
+  {
+    "t": 103,
+    "actor": "a",
+    "op": "report",
+    "body": {
+      "epoch": 1,
+      "report_id": "r2",
+      "outcome": "match",
+      "cursor_from": 5,
+      "cursor_to": 6,
+      "observed_through_ms": 103,
+      "match_ids": [
+        "x"
+      ]
+    },
+    "status": 409,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 1,
+      "cursor": 4,
+      "health": "partial",
+      "intents": 0
+    }
+  },
+  {
+    "t": 104,
+    "actor": "a",
+    "op": "report",
+    "body": {
+      "epoch": 1,
+      "report_id": "r3",
+      "outcome": "match",
+      "cursor_from": 4,
+      "cursor_to": 6,
+      "observed_through_ms": 104,
+      "match_ids": [
+        "x"
+      ]
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 1,
+      "cursor": 6,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 105,
+    "actor": "a",
+    "op": "offer",
+    "body": {
+      "epoch": 1,
+      "offer_id": "o",
+      "recipient": "b",
+      "ttl_ms": 15
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 1,
+      "cursor": 6,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 106,
+    "actor": "b",
+    "op": "accept",
+    "body": {
+      "offer_id": "o",
+      "lease_ms": 10
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "b",
+      "epoch": 2,
+      "cursor": 6,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 107,
+    "actor": "a",
+    "op": "renew",
+    "body": {
+      "epoch": 1,
+      "lease_ms": 5
+    },
+    "status": 409,
+    "view": {
+      "state": "active",
+      "holder": "b",
+      "epoch": 2,
+      "cursor": 6,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 108,
+    "actor": "b",
+    "op": "report",
+    "body": {
+      "epoch": 2,
+      "report_id": "r4",
+      "outcome": "match",
+      "cursor_from": 6,
+      "cursor_to": 7,
+      "observed_through_ms": 108,
+      "match_ids": [
+        "x"
+      ]
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "b",
+      "epoch": 2,
+      "cursor": 7,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 108,
+    "actor": "b",
+    "op": "report",
+    "body": {
+      "epoch": 2,
+      "report_id": "r4",
+      "outcome": "match",
+      "cursor_from": 6,
+      "cursor_to": 7,
+      "observed_through_ms": 108,
+      "match_ids": [
+        "x"
+      ]
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "b",
+      "epoch": 2,
+      "cursor": 7,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 116,
+    "actor": "b",
+    "op": "renew",
+    "body": {
+      "epoch": 2,
+      "lease_ms": 5
+    },
+    "status": 409,
+    "view": {
+      "state": "unowned",
+      "holder": null,
+      "epoch": 2,
+      "cursor": 7,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 117,
+    "actor": "a",
+    "op": "claim",
+    "body": {
+      "lease_ms": 60
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 3,
+      "cursor": 7,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 120,
+    "actor": "a",
+    "op": "snapshot",
+    "body": null,
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 3,
+      "cursor": 7,
+      "health": "overdue",
+      "intents": 1
+    }
+  },
+  {
+    "t": 121,
+    "actor": "a",
+    "op": "report",
+    "body": {
+      "epoch": 3,
+      "report_id": "r5",
+      "outcome": "checked_no_match",
+      "cursor_from": 7,
+      "cursor_to": 7,
+      "observed_through_ms": 121
+    },
+    "status": 200,
+    "view": {
+      "state": "active",
+      "holder": "a",
+      "epoch": 3,
+      "cursor": 7,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 122,
+    "actor": "admin",
+    "op": "cancel",
+    "body": {},
+    "status": 200,
+    "view": {
+      "state": "cancelled",
+      "holder": null,
+      "epoch": 4,
+      "cursor": 7,
+      "health": "fresh",
+      "intents": 1
+    }
+  },
+  {
+    "t": 123,
+    "actor": "a",
+    "op": "renew",
+    "body": {
+      "epoch": 3,
+      "lease_ms": 10
+    },
+    "status": 409,
+    "view": {
+      "state": "cancelled",
+      "holder": null,
+      "epoch": 4,
+      "cursor": 7,
+      "health": "fresh",
+      "intents": 1
+    }
+  }
+]
