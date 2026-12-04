@@ -1,12 +1,32 @@
-# Watch Handoff Protocol
+# Watch Handoff Protocol (WHP)
 
-WHP transfers an active monitor between assistants. A recipient can see who holds the lease, which source interval the previous worker inspected, and where to resume after an outage. A successful empty observation and a coverage gap have different wire representations.
+WHP is an open protocol for handing an active watch from one AI agent to another. Suppose one assistant monitors a source, loses access, and hands the watch to a second assistant. The recipient can read the last confirmed cursor, see the gap, and resume from that cursor. A lease epoch lets the coordinator reject late writes from the former holder.
 
-**WHP 0.1 private release candidate.** The pilot profile uses one Linux host and SQLite database per tenant, expiring identities, HTTPS token introspection and Ed25519 source observations. Its only side effect is recording local draft intents. The project has no independent human audit, live production pilot, foundation endorsement or demonstrated frontier-company adoption.
+Use WHP when two workers need to agree on **who is watching, what interval was checked, and where to resume**. A signed observation can record a completed check with no matches. A blocked check records the gap. For teams evaluating agent interoperability, the repository includes a wire specification, a Python/SQLite coordinator, a JavaScript worker, and executable conformance vectors.
 
-## Run the evidence
+## Try a handoff
 
-Use CPython 3.12.16 and Node 24.22.3 on Linux x86-64. From the checkout run the following in Bash.
+From the checkout root with Python 3.12 and Node 24 on your path, run this synthetic demo. It uses a temporary database and the language runtimes alone.
+
+```sh
+python -m examples.demo | node examples/read-snapshot.mjs
+```
+
+Python records an outage, transfers the watch, and replays a matching event. JavaScript checks the snapshot and verifies that the replay produced one local draft intent. For a handoff over authenticated HTTP, run the conformance suite below.
+
+| To evaluate | Start here |
+|---|---|
+| Build a worker | [Independent integration guide](docs/integration.md) and [shared vectors](conformance/) |
+| Implement the wire format | [Core](spec/whp-0.1.md), [HTTP](spec/http-0.1.md), [source proof](spec/source-proof-0.1.md), [OpenAPI](spec/openapi.json) and [snapshot schema](spec/snapshot.schema.json) |
+| Reproduce tenant isolation | [Linux commands, expected results and provenance](docs/linux-isolation.md) |
+| Evaluate a pilot | [Single-node profile, runbooks and trial criteria](docs/pilot.md) and [security reporting](SECURITY.md) |
+| Review the project | [Release notes](CHANGELOG.md), [contributing](CONTRIBUTING.md) and [Apache-2.0 license](LICENSE) |
+
+A2A specifies task status and artifact updates. The MCP Tasks extension lets clients poll an asynchronous tool call for its result. WHP adds a record for the next monitor to act on, with an ownership epoch, a source cursor and evidence of coverage. The project has tested the WHP HTTP binding. [Protocol comparison and primary sources](spec/related.md)
+
+## Run the conformance suite
+
+Use CPython 3.12.16 and Node 24.22.3 on Linux x86-64. From the checkout root run the following in Bash.
 
 ```sh
 python -m venv .venv
@@ -16,15 +36,6 @@ bash scripts/verify.sh
 python -m conformance.measure
 ```
 
-For an isolated archive run, place the pinned runtimes on PATH and run `bash scripts/reproduce.sh /new/private/evidence-directory` from the Git checkout. Set WHP_WHEELHOUSE to an absolute directory of the hash-locked wheels for offline installation. Set WHP_TEST_NAMESPACES=1 on a Linux host supporting unprivileged bubblewrap mount/PID namespaces for the additional tenant rehearsal.
+The suite runs a Python-to-JavaScript HTTP handoff, verifies signed source evidence and exercises crash recovery. For an isolated archive run, put the pinned runtimes on PATH and run `bash scripts/reproduce.sh /new/private/evidence-directory`. Set `WHP_WHEELHOUSE` to an absolute directory of the hash-locked wheels for offline installation.
 
-For a short demonstration run `python -m examples.demo | node examples/read-snapshot.mjs`. The complete suite also starts real loopback services, transfers a watch to a Node worker, verifies signed source evidence, and restores a sealed backup. All fixtures are synthetic. No service account is required.
-
-| Reader | Start here |
-|---|---|
-| Implementer | [Core](spec/whp-0.1.md), [HTTP binding](spec/http-0.1.md), [source proof](spec/source-proof-0.1.md), [OpenAPI](spec/openapi.json), [snapshot schema](spec/snapshot.schema.json) |
-| Integrator | [Independent worker guide](docs/integration.md), [shared conformance vectors](conformance/), [comparison with adjacent standards](spec/related.md) |
-| Operator | [Pilot profile, runbooks and trial proposal](docs/pilot.md), [security and reporting](SECURITY.md) |
-| Reviewer | [Release notes](CHANGELOG.md), [contributing](CONTRIBUTING.md), [Apache-2.0 license](LICENSE) |
-
-The coordinator serializes ownership, cursor, observations and local drafts. Coverage depends on a source with a meaningful replay boundary. A signer can misreport the source. The service supplies neither high availability nor delivery or exactly-once execution of external effects.
+**Evaluation scope.** WHP 0.1.1rc1 implements wire version 0.1. The single-node profile uses a separate SQLite store per tenant, live identity checks and signed source observations. A signature attributes a statement to a configured source key. Coverage still depends on the source reporting honestly. The only side effect tested is recording a local draft intent. Production deployment, independent human audit, high availability and external delivery guarantees remain outside the evidence.

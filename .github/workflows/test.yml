@@ -22,3 +22,18 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes -r requirements-pilot.lock
           bash scripts/verify.sh
           python -m conformance.measure
+      - name: Reproduce Linux tenant isolation
+        if: github.event.repository.private == false
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null || ! command -v ip >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install -y --no-install-recommends bubblewrap iproute2
+          fi
+          curl -fsSL --retry 2 --max-time 90 https://go.dev/dl/go1.27.4.linux-amd64.tar.gz -o "$RUNNER_TEMP/whp-go.tar.gz"
+          echo "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840  $RUNNER_TEMP/whp-go.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/whp-go"
+          tar -xzf "$RUNNER_TEMP/whp-go.tar.gz" -C "$RUNNER_TEMP/whp-go"
+          export PATH="$RUNNER_TEMP/whp-go/go/bin:$PATH"
+          bash scripts/test-isolation.sh
