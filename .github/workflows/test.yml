@@ -20,6 +20,7 @@ jobs:
           python -m venv .venv
           source .venv/bin/activate
           python -m pip install --only-binary=:all: --require-hashes -r requirements-pilot.lock
+          python -m examples.overnight
           bash scripts/verify.sh
           python -m conformance.measure
       - name: Reproduce Linux tenant isolation
@@ -37,3 +38,26 @@ jobs:
           tar -xzf "$RUNNER_TEMP/whp-go.tar.gz" -C "$RUNNER_TEMP/whp-go"
           export PATH="$RUNNER_TEMP/whp-go/go/bin:$PATH"
           bash scripts/test-isolation.sh
+
+  quickstart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Run the README quickstart and developer tests
+        run: |
+          python --version
+          node --version
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install -e '.[test]'
+          python -m examples.overnight
+          python -m unittest discover -s tests -v
