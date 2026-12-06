@@ -1,18 +1,33 @@
 # Watch Handoff Protocol (WHP)
 
-WHP is an open protocol for handing an active watch from one AI agent to another. Suppose one assistant monitors a source, loses access, and hands the watch to a second assistant. The recipient can read the last confirmed cursor, see the gap, and resume from that cursor. A lease epoch lets the coordinator reject late writes from the former holder.
+At 01:00 an assistant watching for overnight train cancellations checks two timetable updates. Neither train was cancelled. At 02:00 the feed goes offline. When it comes back, update 4 is visible but update 3 is missing. At shift change, what can the next assistant safely tell a passenger?
 
-Use WHP when two workers need to agree on **who is watching, what interval was checked, and where to resume**. A signed observation can record a completed check with no matches. A blocked check records the gap. For teams evaluating agent interoperability, the repository includes a wire specification, a Python/SQLite coordinator, a JavaScript worker, and executable conformance vectors.
+**“No cancellations through update 2.”** That is a confirmed `checked_no_match`. The failed request is `blocked`. The incomplete page is `partial`. Neither advances the cursor or its time watermark. If the assistant misses a poll entirely, there is no report for that poll. Once the last confirmed observation is older than the watch's allowed lag, a quiet feed can no longer be called current. Silence alone says nothing about cancellations.
 
-## Try a handoff
+WHP is an open HTTP protocol for transferring an active watch between AI agents. The incoming assistant accepts a new lease, reads the journal and asks the recovered source for updates **after 2**. This time the feed returns 3 and 4, including a cancellation. The coordinator records one local draft and rejects the former holder's late renewal.
 
-From the checkout root with Python 3.12 and Node 24 on your path, run this synthetic demo. It uses a temporary database and the language runtimes alone.
+## Run the overnight handoff
+
+From a fresh checkout, use Bash on Linux with Python and Node on your path. The supported quickstart pairs are Python 3.13 with Node 22 and Python 3.12 with Node 24. The demo uses temporary loopback services, a disposable SQLite database and generated synthetic credentials. No account or npm packages are needed.
 
 ```sh
-python -m examples.demo | node examples/read-snapshot.mjs
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m examples.overnight
 ```
 
-Python records an outage, transfers the watch, and replays a matching event. JavaScript checks the snapshot and verifies that the replay produced one local draft intent. For a handoff over authenticated HTTP, run the conformance suite below.
+The first three lines of demo output show `checked_no_match`, `blocked` and `partial`, each with confirmed cursor 2. JavaScript then prints `resumed after 2, confirmed through 4, found train-cancelled`. The final line reports HTTP 409 `stale_lease` and one local draft.
+
+Python and JavaScript run in separate processes and use the same coordinator over authenticated HTTP. The JavaScript worker learns the cursor from the snapshot and verifies the source signature using its own wire encoder. The synthetic source records the actual positions it reads. A regression repeats the exchange with five previously covered updates to catch a hard-coded checkpoint. This demonstrates two client implementations against one Python coordinator. [Receiving worker](examples/overnight-worker.mjs) · [Integration guide](docs/integration.md)
+
+The `test` extra declares the signing and schema-validation dependencies, including `cryptography`, `jsonschema` and `referencing`. To run the developer tests in the same environment:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+For a smaller, dependency-free snapshot example, run `python -m examples.demo | node examples/read-snapshot.mjs`. For the release evidence, use the exact runtime and wheel pins below.
 
 | To evaluate | Start here |
 |---|---|
@@ -24,7 +39,7 @@ Python records an outage, transfers the watch, and replays a matching event. Jav
 
 A2A specifies task status and artifact updates. The MCP Tasks extension lets clients poll an asynchronous tool call for its result. WHP adds a record for the next monitor to act on, with an ownership epoch, a source cursor and evidence of coverage. The project has tested the WHP HTTP binding. [Protocol comparison and primary sources](spec/related.md)
 
-## Run the conformance suite
+## Reproduce the pinned conformance run
 
 Use CPython 3.12.16 and Node 24.22.3 on Linux x86-64. From the checkout root run the following in Bash.
 
@@ -38,4 +53,4 @@ python -m conformance.measure
 
 The suite runs a Python-to-JavaScript HTTP handoff, verifies signed source evidence and exercises crash recovery. For an isolated archive run, put the pinned runtimes on PATH and run `bash scripts/reproduce.sh /new/private/evidence-directory`. Set `WHP_WHEELHOUSE` to an absolute directory of the hash-locked wheels for offline installation.
 
-**Evaluation scope.** WHP 0.1.1rc1 implements wire version 0.1. The single-node profile uses a separate SQLite store per tenant, live identity checks and signed source observations. A signature attributes a statement to a configured source key. Coverage still depends on the source reporting honestly. The only side effect tested is recording a local draft intent. Production deployment, independent human audit, high availability and external delivery guarantees remain outside the evidence.
+**Evaluation scope.** WHP 0.1.1rc1 implements wire version 0.1. The single-node profile uses a separate SQLite store per tenant, live identity checks and signed source observations. A signature attributes a statement to a configured source key. Coverage still depends on the source reporting honestly. The only side effect tested is recording a local draft intent. Independent coordinators, vendor adoption, independent human audit, production readiness, high availability and external delivery guarantees remain outside the evidence.

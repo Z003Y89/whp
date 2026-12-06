@@ -10,3 +10,9 @@ The integration contract consists of [the core](../spec/whp-0.1.md), [HTTP](../s
 6. Stop monitoring on cancellation or deadline. Surface coverage, as-of time and ownership separately. An old fresh snapshot cannot establish current health. Keep draft intents local.
 
 Run `python -m unittest discover -s tests -p test_pilot.py -v` for the strict Python/Node exchange, including detached journal verification. Run `node conformance/verify-vector.mjs` and `node conformance/model.mjs` from a fresh checkout for independent checks. The Node client and model use built-in APIs. Python and JavaScript were implemented in the same project. The model exercises only the published trace and supplies neither durable storage nor a second HTTP coordinator. The test source and worker share synthetic signing material for convenience. A deployed worker receives a source observation and has no access to that key.
+
+## Run two clients through a handoff
+
+Follow the [overnight quickstart](../README.md#run-the-overnight-handoff). The Python sender uses the HTTP client in `conformance/pilot.py`. The JavaScript recipient shares the JavaScript HTTP transport with the existing strict worker and uses its independent Ed25519 encoder. The existing strict test exercises retry, restore and signed journal verification with fixed cursor bounds. The overnight worker obtains its starting cursor and coverage watermark from the coordinator after accepting an offer.
+
+The recipient's launch input contains the loopback coordinator port, offer ID, its own temporary bearer, the synthetic feed URL, audience and public verification key. It receives no SQLite path, private key or checkpoint from the sender. The feed is a separate fixture interface whose `after` parameter excludes already covered positions. WHP standardizes the handoff and observation records. A real source adapter must define how its own cursor and replay guarantees work.
